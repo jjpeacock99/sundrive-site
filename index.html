@@ -1,615 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>driveX — Coming soon</title>
-<meta name="description" content="driveX reads the road ahead — routing you to smoother pavement, tracking the drives you love, and watching over your car before something goes wrong. From Driven Technologies. Launching soon.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 60'%3E%3Crect width='48' height='60' fill='none'/%3E%3Cpath d='M24 4 C13 4 4 12.7 4 23.5 C4 34 24 56 24 56 C24 56 44 34 44 23.5 C44 12.7 35 4 24 4 Z' fill='%230FA3A3'/%3E%3Cpath d='M14.5 24 L17.5 16.5 L20 28 L22.7 20 L25.2 24 L35 24' fill='none' stroke='%23FFFFFF' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='17.5' cy='16.5' r='2.6' fill='%23F5A300'/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SunDrive by Driven Technologies</title>
+<meta name="description" content="SunDrive is a navigation app that feels how rough the road is and finds you a smoother way there. Launching in 2027. Beta sign-up is open.">
+<link rel="canonical" href="https://www.driventechnologies.co/">
+<meta name="theme-color" content="#0E1B2A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SunDrive by Driven Technologies">
+<meta property="og:title" content="SunDrive by Driven Technologies">
+<meta property="og:description" content="SunDrive is a navigation app that feels how rough the road is and finds you a smoother way there. Launching in 2027. Beta sign-up is open.">
+<meta property="og:url" content="https://www.driventechnologies.co/">
+<meta property="og:image" content="https://www.driventechnologies.co/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="favicon-180.png">
-<meta name="theme-color" content="#0C0F13">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-
-  :root{
-    --asphalt:    #0C0F13;
-    --asphalt-2:  #12161D;
-    --asphalt-3:  #1A1F28;
-    --line:       #262C36;
-    --lane:       #ECE7DB;
-    --mute:       #8A929D;
-    --mute-2:     #5C636E;
-    --amber:      #F5A300;
-    --amber-deep: #D98C00;
-    --smooth:     #5FD8C6;
-    --smooth-dim: #3F9C8F;
-    --teal:       #0FA3A3;
-    --teal-deep:  #0B8585;
-
-    --maxw: 1180px;
-    --display: 'Bricolage Grotesque', system-ui, sans-serif;
-    --body: 'Instrument Sans', system-ui, sans-serif;
-    --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  }
-
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior:smooth; }
-  body{
-    background:var(--asphalt);
-    color:var(--lane);
-    font-family:var(--body);
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  a{ color:inherit; text-decoration:none; }
-  ::selection{ background:var(--teal); color:var(--asphalt); }
-
-  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
-
-  .eyebrow{
-    font-family:var(--mono);
-    font-size:12px;
-    letter-spacing:.22em;
-    text-transform:uppercase;
-    color:var(--teal);
-  }
-
-  /* ---------- Top bar ---------- */
-  .topbar{
-    position:sticky; top:0; z-index:50;
-    background:rgba(12,15,19,.72);
-    backdrop-filter:blur(14px);
-    border-bottom:1px solid var(--line);
-  }
-  .topbar-inner{
-    display:flex; align-items:center; justify-content:space-between;
-    height:64px;
-  }
-  .brand{ display:flex; align-items:center; gap:12px; }
-  .brand-mark{
-    font-family:var(--display);
-    font-weight:800; font-size:21px; letter-spacing:-.01em;
-    color:var(--lane);
-    display:inline-flex; align-items:center; gap:8px;
-  }
-  .drop-mark{ height:1.5em; width:auto; display:block; flex:none; }
-  .brand-mark b{ color:var(--teal); font-weight:800; }
-  .brand-sub{
-    font-family:var(--mono); font-size:10.5px; letter-spacing:.16em;
-    text-transform:uppercase; color:var(--mute-2);
-  }
-  .status{
-    display:flex; align-items:center; gap:9px;
-    font-family:var(--mono); font-size:11px; letter-spacing:.14em;
-    text-transform:uppercase; color:var(--mute);
-  }
-  .dot{
-    width:7px; height:7px; border-radius:50%; background:var(--smooth);
-    box-shadow:0 0 0 0 rgba(95,216,198,.55);
-    animation:pulse 2.4s infinite;
-  }
-  @keyframes pulse{
-    0%{ box-shadow:0 0 0 0 rgba(95,216,198,.5); }
-    70%{ box-shadow:0 0 0 7px rgba(95,216,198,0); }
-    100%{ box-shadow:0 0 0 0 rgba(95,216,198,0); }
-  }
-
-  /* ---------- Hero ---------- */
-  .hero{ position:relative; padding:84px 0 40px; }
-  .hero-glow{
-    position:absolute; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(620px 320px at 18% 22%, rgba(95,216,198,.12), transparent 60%),
-      radial-gradient(680px 380px at 88% 70%, rgba(95,216,198,.08), transparent 62%);
-  }
-  .hero .wrap{ position:relative; z-index:1; }
-  .hero-eyebrow{ margin-bottom:22px; }
-  h1{
-    font-family:var(--display);
-    font-weight:700;
-    font-size:clamp(2.7rem, 6.4vw, 5.1rem);
-    line-height:.98;
-    letter-spacing:-.025em;
-    max-width:14ch;
-  }
-  h1 .sweep{
-    background:linear-gradient(100deg, #8FE9DC 0%, var(--teal) 45%, var(--teal-deep) 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .lede{
-    margin-top:26px;
-    font-size:clamp(1.02rem, 1.7vw, 1.22rem);
-    color:var(--mute);
-    max-width:54ch;
-  }
-  .lede strong{ color:var(--lane); font-weight:600; }
-
-  /* signal panel */
-  .signal{
-    margin-top:48px;
-    background:linear-gradient(180deg, var(--asphalt-2), var(--asphalt));
-    border:1px solid var(--line);
-    border-radius:16px;
-    overflow:hidden;
-  }
-  .signal-head{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:16px 20px; border-bottom:1px solid var(--line);
-    flex-wrap:wrap; gap:12px;
-  }
-  .signal-tag{
-    font-family:var(--mono); font-size:11px; letter-spacing:.16em;
-    text-transform:uppercase; color:var(--mute);
-    display:flex; align-items:center; gap:10px;
-  }
-  .readout{ display:flex; align-items:baseline; gap:10px; font-family:var(--mono); }
-  .readout-label{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute-2); }
-  .readout-num{ font-size:26px; font-weight:600; color:var(--smooth); font-variant-numeric:tabular-nums; }
-  .readout-unit{ font-size:11px; color:var(--mute-2); }
-  .signal-canvas-holder{ position:relative; height:200px; }
-  #signal{ display:block; width:100%; height:100%; }
-  .signal-foot{
-    display:flex; justify-content:space-between;
-    padding:11px 20px; border-top:1px solid var(--line);
-    font-family:var(--mono); font-size:10.5px; letter-spacing:.15em;
-    text-transform:uppercase; color:var(--mute-2);
-  }
-  .signal-foot .rough{ color:var(--amber); }
-  .signal-foot .smooth{ color:var(--smooth); }
-
-  /* email capture */
-  .capture{ margin-top:36px; max-width:520px; }
-  .capture-label{
-    font-family:var(--mono); font-size:11px; letter-spacing:.16em;
-    text-transform:uppercase; color:var(--mute); margin-bottom:12px;
-  }
-  .capture-intro{
-    font-size:14.5px; color:var(--mute); margin-bottom:16px; max-width:48ch;
-  }
-  .capture-row{ display:flex; gap:10px; flex-wrap:wrap; }
-  .capture input[type="email"]{
-    flex:1 1 240px; min-width:0;
-    background:var(--asphalt-2); border:1px solid var(--line);
-    color:var(--lane); border-radius:10px;
-    padding:14px 16px; font-family:var(--body); font-size:15px;
-    transition:border-color .18s ease;
-  }
-  .capture input::placeholder{ color:var(--mute-2); }
-  .capture input[type="email"]:focus{ outline:none; border-color:var(--teal); }
-  .beta-opt{
-    display:flex; align-items:flex-start; gap:10px;
-    margin-top:14px; cursor:pointer;
-    font-size:14px; color:var(--lane);
-  }
-  .beta-opt input[type="checkbox"]{
-    flex:none; width:17px; height:17px; margin-top:2px;
-    accent-color:var(--teal); cursor:pointer;
-  }
-  .btn{
-    border:none; cursor:pointer; border-radius:10px;
-    padding:14px 24px; font-family:var(--body); font-weight:600; font-size:15px;
-    background:var(--teal); color:#04231F;
-    transition:transform .12s ease, background .18s ease;
-  }
-  .btn:hover{ background:var(--teal-deep); }
-  .btn:active{ transform:translateY(1px); }
-  .capture-note{ margin-top:11px; font-size:12.5px; color:var(--mute-2); }
-  .capture-done{
-    display:none; align-items:center; gap:11px;
-    padding:15px 17px; border:1px solid var(--smooth-dim); border-radius:10px;
-    background:rgba(95,216,198,.07); color:var(--lane); font-size:15px;
-  }
-  .capture-done.show{ display:flex; }
-  .capture-done svg{ flex:none; }
-
-  /* ---------- Pillars ---------- */
-  .pillars{ padding:70px 0 30px; }
-  .section-head{ margin-bottom:40px; max-width:60ch; }
-  .section-head h2{
-    font-family:var(--display); font-weight:700;
-    font-size:clamp(1.7rem, 3.2vw, 2.5rem); line-height:1.05;
-    letter-spacing:-.02em; margin-top:14px;
-  }
-  .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
-  .card{
-    background:linear-gradient(180deg, var(--asphalt-2), var(--asphalt));
-    border:1px solid var(--line); border-radius:16px;
-    padding:26px 26px 28px;
-    display:flex; flex-direction:column;
-    transition:border-color .2s ease, transform .2s ease;
-  }
-  .card:hover{ border-color:var(--asphalt-3); transform:translateY(-2px); }
-  .card-index{
-    font-family:var(--mono); font-size:11px; letter-spacing:.18em;
-    color:var(--mute-2); margin-bottom:18px;
-  }
-  .card-viz{ height:64px; margin-bottom:20px; }
-  .card-viz svg{ width:100%; height:100%; overflow:visible; }
-  .card h3{
-    font-family:var(--display); font-weight:700; font-size:1.32rem;
-    letter-spacing:-.01em; margin-bottom:9px;
-  }
-  .card p{ color:var(--mute); font-size:15px; }
-
-  /* ---------- Vision ---------- */
-  .vision{ padding:64px 0; }
-  .vision-inner{
-    border:1px solid var(--line); border-radius:18px;
-    background:
-      radial-gradient(520px 220px at 80% 0%, rgba(95,216,198,.09), transparent 60%),
-      linear-gradient(180deg, var(--asphalt-2), var(--asphalt));
-    padding:clamp(32px,5vw,56px);
-  }
-  .vision-inner h2{
-    font-family:var(--display); font-weight:700;
-    font-size:clamp(1.6rem,3vw,2.3rem); line-height:1.08;
-    letter-spacing:-.02em; max-width:18ch;
-  }
-  .vision-inner p{ margin-top:18px; color:var(--mute); font-size:clamp(1rem,1.5vw,1.12rem); max-width:60ch; }
-
-  /* ---------- Beta signup ---------- */
-  .beta{ padding:4px 0 80px; }
-  .beta .capture{ margin-top:0; }
-
-  /* ---------- Footer ---------- */
-  footer{ border-top:1px solid var(--line); padding:44px 0 56px; }
-  .foot-inner{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; }
-  .foot-brand{ font-family:var(--display); font-weight:800; font-size:18px; display:inline-flex; align-items:center; gap:7px; }
-  .foot-brand b{ color:var(--teal); }
-  .foot-meta{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--mute-2); line-height:1.9; text-transform:uppercase; }
-  .foot-right{ text-align:right; }
-  .foot-contact{ color:var(--mute); font-size:14px; }
-  .foot-contact a{ color:var(--lane); border-bottom:1px solid var(--line); }
-  .foot-contact a:hover{ border-color:var(--teal); }
-  .foot-links{ margin-top:12px; font-size:13px; }
-  .foot-links a{ color:var(--mute); border-bottom:1px solid var(--line); }
-  .foot-links a:hover{ color:var(--lane); border-color:var(--teal); }
-  .foot-sep{ color:var(--mute-2); margin:0 8px; }
-
-  /* ---------- Focus / a11y ---------- */
-  a:focus-visible, button:focus-visible, input:focus-visible{
-    outline:2px solid var(--smooth); outline-offset:3px;
-  }
-
-  @media (max-width:720px){
-    .grid{ grid-template-columns:1fr; }
-    .brand-sub{ display:none; }
-    .hero{ padding:60px 0 30px; }
-  }
-
-  @media (prefers-reduced-motion:reduce){
-    .dot{ animation:none; }
-    html{ scroll-behavior:auto; }
-  }
-</style>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/home.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top over"><div class="in">
+  <a href="./" class="brand" aria-label="SunDrive by Driven Technologies, home"><img src="assets/logo-dark.svg" alt="" width="167" height="44"><span>by Driven Technologies</span></a>
+  <nav aria-label="Main"><a href="./#features">What it does</a><a href="./#how">How it works</a><a href="support.html">Support</a><a class="btn" href="./#beta">Get beta access</a></nav>
+</div></header>
+<main id="main">
+<section class="hero">
+  <div class="in copy" style="width:100%">
+    <h1>Take the smoother road.</h1>
+    <p class="say">SunDrive is a navigation app that feels how rough the road is, then finds you a better way there. It launches in 2027, and beta sign-up is open now.</p>
+    <form class="beta" action="https://app.kit.com/forms/9599101/subscriptions" method="post" target="kit">
+    <label for="email1">Email address</label>
+    <div class="row"><input id="email1" type="email" name="email_address" autocomplete="email" placeholder="name@example.com" required><button class="btn" type="submit">Get beta access</button></div>
+    <p class="msg" role="status">We’ll email you about the beta and the 2027 launch. No spam.</p>
+  </form>
+  </div>
+  <div class="scene">
+    <svg aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="dawn"><stop offset="0" stop-color="#FFC24A"/><stop offset=".22" stop-color="#F79A3C" stop-opacity=".78"/><stop offset=".5" stop-color="#D9704A" stop-opacity=".34"/><stop offset=".78" stop-color="#B0586A" stop-opacity=".09"/><stop offset="1" stop-color="#B0586A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ride" gradientUnits="objectBoundingBox"><stop offset=".1" stop-color="#FFB81C"/><stop offset=".62" stop-color="#2CC4BC"/></linearGradient>
+      </defs>
+      <circle id="glow" fill="url(#dawn)"/>
+      <path id="far" fill="#0B5A63" opacity=".75"/><path id="near" fill="#0A3F4C"/>
+      <path id="ground" fill="#0E1B2A"/>
+      <path id="line" fill="none" stroke="url(#ride)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      <g id="car"><line x1="274.2" y1="519.3" x2="211.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="274.2" y1="364.7" x2="211.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="365.1" y1="239.7" x2="326.3" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="512.0" y1="192.0" x2="512.0" y2="126.0" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="658.9" y1="239.7" x2="697.7" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="364.7" x2="812.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="519.3" x2="812.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><circle cx="512" cy="442" r="196" fill="#FFB81C"/><path d="M379.2 447.9 L420.6 359.4 L467.8 512.8 L509.1 424.3 L541.5 447.9 L644.8 447.9" fill="none" stroke="#0E1B2A" stroke-width="41.300000000000004" stroke-linecap="round" stroke-linejoin="round"/><circle cx="420.6" cy="359.4" r="33" fill="#FFFFFF"/><path d="M319.7 592.2 A244 244 0 0 0 704.3 592.2 C665.8 715.3 577.4 838.3 512 916 C446.6 838.3 358.2 715.3 319.7 592.2Z" fill="#2CC4BC" stroke="#2CC4BC" stroke-width="20" stroke-linejoin="round"/></g>
+    </svg>
+    <input type="range" min="0" max="1000" value="800" step="1" aria-label="Drive from rough road to smooth road">
+    <div class="ends" aria-hidden="true"><span>Broken pavement</span><span>Smooth road</span></div>
+  </div>
+</section>
 
-  <!-- Top bar -->
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="brand">
-        <span class="brand-mark">
-          <svg class="drop-mark" viewBox="0 0 48 60" aria-hidden="true" focusable="false">
-            <path d="M24 4 C13 4 4 12.7 4 23.5 C4 34 24 56 24 56 C24 56 44 34 44 23.5 C44 12.7 35 4 24 4 Z" fill="#0FA3A3"/>
-            <path d="M14.5 24 L17.5 16.5 L20 28 L22.7 20 L25.2 24 L35 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="17.5" cy="16.5" r="2.6" fill="#F5A300"/>
-          </svg><span class="wordmark">drive<b>X</b></span></span>
-        <span class="brand-sub">Driven Technologies</span>
-      </div>
-      <div class="status"><span class="dot"></span> Launching 2027 · Coming soon</div>
-    </div>
-  </header>
+<section class="routes" id="features">
+  <div class="in">
+    <h2>The fastest way isn’t always the best way.</h2>
+    <p>Most maps weigh time and distance. SunDrive also weighs the pavement and the weather, and you decide how much a smooth ride matters.</p>
+  </div>
+  <div class="map">
+    <svg class="d" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Example map with two routes home. The direct one crosses broken pavement, and the slightly longer one stays smooth.">
+      <g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"><path d="M-20 130H1460M-20 392H1460M210-20V520M520-20V520M838-20V520M1170-20V520"/><path d="M-20 300C300 240 460 300 700 250S1180 210 1460 262" stroke-width="26"/><path d="M340 520L620-20M960 520L1080-20" stroke-width="10"/></g>
+      <path d="M-20 470C240 440 420 480 660 452S1100 430 1460 470" fill="none" stroke="#A9DEDB" stroke-width="30"/>
+      <path d="M210 392C214 330 212 300 226 281C420 246 520 286 700 250C880 214 1010 228 1154 226Q1170 226 1170 200V130" fill="none" stroke="#0E1B2A" stroke-width="9" stroke-dasharray="3 17" stroke-linecap="round"/>
+      <path d="M210 392H820Q838 392 838 374V148Q838 130 856 130H1170" fill="none" stroke="#0B8F8C" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="210" cy="392" r="15" fill="#fff" stroke="#0E1B2A" stroke-width="7"/>
+      <g transform="translate(1170 132) scale(.135) translate(-512 -922)"><line x1="274.2" y1="519.3" x2="211.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="274.2" y1="364.7" x2="211.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="365.1" y1="239.7" x2="326.3" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="512.0" y1="192.0" x2="512.0" y2="126.0" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="658.9" y1="239.7" x2="697.7" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="364.7" x2="812.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="519.3" x2="812.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><circle cx="512" cy="442" r="196" fill="#FFB81C"/><path d="M379.2 447.9 L420.6 359.4 L467.8 512.8 L509.1 424.3 L541.5 447.9 L644.8 447.9" fill="none" stroke="#0E1B2A" stroke-width="41.300000000000004" stroke-linecap="round" stroke-linejoin="round"/><circle cx="420.6" cy="359.4" r="33" fill="#FFFFFF"/><path d="M319.7 592.2 A244 244 0 0 0 704.3 592.2 C665.8 715.3 577.4 838.3 512 916 C446.6 838.3 358.2 715.3 319.7 592.2Z" fill="#2CC4BC" stroke="#2CC4BC" stroke-width="20" stroke-linejoin="round"/></g>
+      <g><rect x="352" y="188" width="262" height="48" rx="6" fill="#fff"/><text x="372" y="221">Direct, but broken up</text><rect x="884" y="318" width="318" height="48" rx="6" fill="#0E1B2A"/><text x="904" y="351" style="fill:#fff">A little longer, and smooth</text><path d="M884 342L852 330" stroke="#0E1B2A" stroke-width="4"/></g>
+    </svg>
+    <svg class="m" viewBox="0 0 390 440" role="img" aria-label="Example map with two routes home. The direct one crosses broken pavement, and the slightly longer one stays smooth.">
+      <g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"><path d="M-10 110H400M-10 360H400M60-10V450M320-10V450M200-10V450"/><path d="M-10 250C120 210 250 270 400 220" stroke-width="18"/></g>
+      <path d="M60 360V240C140 220 190 236 250 238Q320 238 320 180V110" fill="none" stroke="#0E1B2A" stroke-width="7" stroke-dasharray="2 13" stroke-linecap="round"/>
+      <path d="M60 360H184Q200 360 200 344V126Q200 110 216 110H320" fill="none" stroke="#0B8F8C" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="60" cy="360" r="11" fill="#fff" stroke="#0E1B2A" stroke-width="6"/>
+      <g transform="translate(320 112) scale(.1) translate(-512 -922)"><line x1="274.2" y1="519.3" x2="211.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="274.2" y1="364.7" x2="211.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="365.1" y1="239.7" x2="326.3" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="512.0" y1="192.0" x2="512.0" y2="126.0" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="658.9" y1="239.7" x2="697.7" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="364.7" x2="812.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="519.3" x2="812.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><circle cx="512" cy="442" r="196" fill="#FFB81C"/><path d="M379.2 447.9 L420.6 359.4 L467.8 512.8 L509.1 424.3 L541.5 447.9 L644.8 447.9" fill="none" stroke="#0E1B2A" stroke-width="41.300000000000004" stroke-linecap="round" stroke-linejoin="round"/><circle cx="420.6" cy="359.4" r="33" fill="#FFFFFF"/><path d="M319.7 592.2 A244 244 0 0 0 704.3 592.2 C665.8 715.3 577.4 838.3 512 916 C446.6 838.3 358.2 715.3 319.7 592.2Z" fill="#2CC4BC" stroke="#2CC4BC" stroke-width="20" stroke-linejoin="round"/></g>
+      <rect x="16" y="166" width="164" height="38" rx="5" fill="#fff"/><text x="28" y="191" style="font-size:16px">Direct, broken up</text>
+      <rect x="216" y="300" width="160" height="38" rx="5" fill="#0E1B2A"/><text x="228" y="325" style="fill:#fff;font-size:16px">Longer, smooth</text>
+    </svg>
+  </div>
+</section>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-glow"></div>
-    <div class="wrap">
-      <div class="eyebrow hero-eyebrow">Driving intelligence</div>
-      <h1>Take the <span class="sweep">smoother</span> road.</h1>
-      <p class="lede">driveX turns your phone into a co-pilot that reads the road ahead — <strong>routing you toward smoother pavement</strong>, tracking the drives you love, and watching over your car before something goes wrong.</p>
+<section class="pair" aria-label="Hazards and maintenance">
+  <div class="haz">
+    <h2>Know about the pothole before you hit it.</h2>
+    <p>Drivers log potholes, bumps and other hazards as they go. SunDrive warns you when one is coming up on your side of the road.</p>
+    <figure><svg viewBox="0 0 520 170" role="img" aria-label="A car approaching a pothole with a warning ahead of it">
+      <path d="M0 132H338C346 132 346 156 366 156H396C416 156 416 132 424 132H520V170H0Z" fill="#0E1B2A"/>
+      <g transform="translate(96 130) scale(.12) translate(-512 -922)"><path d="M319.7 592.2 A244 244 0 0 0 704.3 592.2 C665.8 715.3 577.4 838.3 512 916 C446.6 838.3 358.2 715.3 319.7 592.2Z" fill="#fff"/><circle cx="512" cy="442" r="196" fill="#FFB81C"/></g>
+      <path d="M150 112H300" stroke="#0E1B2A" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/>
+      <rect x="282" y="22" width="198" height="50" rx="6" fill="#fff"/><text x="300" y="55">Pothole ahead</text><path d="M381 74V118" stroke="#fff" stroke-width="5"/>
+    </svg></figure>
+  </div>
+  <div class="svc">
+    <h2>Rough miles wear a car out sooner.</h2>
+    <p>SunDrive tracks how much of your driving is on bad pavement and moves your service reminders up to match. Tires, shocks, alignment and brakes all count.</p>
+    <figure><div class="life"><div>Mostly smooth roads<i style="width:70%"></i></div><div>Mostly rough roads<i style="width:44%"></i></div></div></figure>
+  </div>
+</section>
 
-      <!-- Signature: live road-roughness signal -->
-      <div class="signal" aria-label="Illustration of road surface smoothness, rough on the left resolving to smooth on the right">
-        <div class="signal-head">
-          <div class="signal-tag"><span class="dot"></span> Live road signal</div>
-          <div class="readout">
-            <span class="readout-label">Smoothness</span>
-            <span class="readout-num" id="score">—</span>
-            <span class="readout-unit">/ 100</span>
-          </div>
-        </div>
-        <div class="signal-canvas-holder">
-          <canvas id="signal"></canvas>
-        </div>
-        <div class="signal-foot">
-          <span class="rough">◄ Rough pavement</span>
-          <span class="smooth">Smoother ahead ►</span>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="how" id="how"><div class="in">
+  <h2>Your phone already feels every bump.</h2>
+  <ol>
+    <li><svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true"><path d="M4 62L26 58 40 24 54 92 68 36 82 78 98 16 116 100 132 40 148 70 170 60 200 66 230 60 262 64 316 62" fill="none" stroke="#0E1B2A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <h3>It feels the road</h3><p>As you drive, your phone’s motion sensor picks up how much the car shakes. There’s no extra hardware to buy or install.</p></li>
+    <li><svg viewBox="0 0 320 110" preserveAspectRatio="xMinYMid" aria-hidden="true"><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M10 84C80 84 90 30 160 30S250 80 310 74" stroke="#0E1B2A" opacity=".16"/><path d="M10 84C54 84 76 62 96 48" stroke="#0B8F8C"/><path d="M96 48C112 38 130 30 160 30C190 30 206 38 222 48" stroke="#FFB81C"/><path d="M222 48C246 62 268 78 310 74" stroke="#0B8F8C"/></g></svg>
+      <h3>It scores each stretch</h3><p>Drives from many cars add up to a picture of which roads are smooth and which are falling apart.</p></li>
+    <li><svg viewBox="0 0 320 110" preserveAspectRatio="xMinYMid" aria-hidden="true"><path d="M20 90H120C170 90 150 30 200 30H296" fill="none" stroke="#0B8F8C" stroke-width="9" stroke-linecap="round"/><circle cx="20" cy="90" r="9" fill="#fff" stroke="#0E1B2A" stroke-width="5"/><path d="M280 14L298 30L280 46" fill="none" stroke="#0E1B2A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>It steers you better</h3><p>The next driver gets a smoother route because of yours, and you get one because of theirs.</p></li>
+  </ol>
+</div></section>
 
-  <!-- Pillars -->
-  <section class="pillars">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="eyebrow">What’s coming</div>
-        <h2>Four reasons to wait for it.</h2>
-      </div>
-      <div class="grid">
+<section class="data"><div class="in">
+  <h2>What happens to your data</h2>
+  <dl>
+    <div><dt>What we record</dt><dd>Your location, route and motion-sensor readings while you’re navigating or recording a drive, plus any vehicle details you add.</dd></div>
+    <div><dt>What other drivers see</dt><dd>Road conditions and hazards. Not who drove there.</dd></div>
+    <div><dt>What we don’t do</dt><dd>We don’t sell your personal information.</dd></div>
+    <div><dt>If you leave</dt><dd>You can delete your account from Settings in the app. The <a href="privacy.html">Privacy Policy</a> has the full details.</dd></div>
+  </dl>
+</div></section>
 
-        <!-- 01 Smoother roads -->
-        <article class="card">
-          <div class="card-index">01 — Smoother roads</div>
-          <div class="card-viz" aria-hidden="true">
-            <svg viewBox="0 0 220 64" preserveAspectRatio="none">
-              <path d="M0,40 6,18 12,46 18,14 24,48 30,22 36,44 42,20 48,42 54,30 60,38 70,33 82,35 96,33 112,34 130,33 150,34 175,33 220,34"
-                    fill="none" stroke="url(#g1)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-              <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#F5A300"/><stop offset="1" stop-color="#5FD8C6"/>
-              </linearGradient></defs>
-            </svg>
-          </div>
-          <h3>Smoother roads, found for you</h3>
-          <p>driveX senses how rough the road really is and steers you toward smoother pavement — easier on your car, your coffee, and your spine.</p>
-        </article>
+<section class="roads"><div class="in">
+  <h2>Do you look after roads?</h2>
+  <p>If you manage pavement for a city, county or state, we’d like to hear how you decide what gets fixed first. Partners and press are welcome too. Write to <a href="mailto:hello@driventechnologies.co">hello@driventechnologies.co</a>.</p>
+</div></section>
 
-        <!-- 02 Drives -->
-        <article class="card">
-          <div class="card-index">02 — Your drives</div>
-          <div class="card-viz" aria-hidden="true">
-            <svg viewBox="0 0 220 64">
-              <path d="M8,52 C40,52 44,14 84,14 C128,14 120,50 158,50 C196,50 206,20 212,16"
-                    fill="none" stroke="#5FD8C6" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/>
-              <circle cx="8" cy="52" r="4.5" fill="#34B6A4"/>
-              <circle cx="212" cy="16" r="4.5" fill="#5FD8C6"/>
-            </svg>
-          </div>
-          <h3>Create and track your drives</h3>
-          <p>Plan a route, save a favorite, and keep a record of every drive — from the daily commute to the one you take just because.</p>
-        </article>
-
-        <!-- 03 Maintenance -->
-        <article class="card">
-          <div class="card-index">03 — Maintenance</div>
-          <div class="card-viz" aria-hidden="true">
-            <svg viewBox="0 0 220 64">
-              <!-- now divider -->
-              <line x1="120" y1="12" x2="120" y2="55" stroke="#2A313B" stroke-width="1"/>
-              <!-- service threshold -->
-              <line x1="12" y1="48" x2="210" y2="48" stroke="#F5A300" stroke-width="1.4" stroke-dasharray="5 5" stroke-linecap="round"/>
-              <!-- forecast (dashed projection) -->
-              <polyline points="120,29 150,36 176,44 196,52" fill="none" stroke="#0B8585" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- tracked history -->
-              <polyline points="12,15 40,18 68,22 96,25 120,29" fill="none" stroke="#0FA3A3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <g fill="#0FA3A3">
-                <circle cx="12" cy="15" r="2.2"/><circle cx="40" cy="18" r="2.2"/><circle cx="68" cy="22" r="2.2"/><circle cx="96" cy="25" r="2.2"/><circle cx="120" cy="29" r="2.2"/>
-              </g>
-              <!-- predicted-crossing alert -->
-              <circle cx="186" cy="48" r="6" fill="none" stroke="#F5A300" stroke-width="1.4"/>
-              <circle cx="186" cy="48" r="3" fill="#F5A300"/>
-            </svg>
-          </div>
-          <h3>Know before it breaks</h3>
-          <p>driveX learns how your car is holding up over time and flags what needs attention — so maintenance becomes a plan, not a surprise.</p>
-        </article>
-
-        <!-- 04 Track mode -->
-        <article class="card">
-          <div class="card-index">04 — Track mode</div>
-          <div class="card-viz" aria-hidden="true">
-            <svg viewBox="0 0 220 64">
-              <path d="M30,46 C8,46 8,18 30,18 L150,18 C180,18 180,46 150,46 L70,46 C44,46 44,30 70,30 L120,30"
-                    fill="none" stroke="#262C36" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M30,46 C8,46 8,18 30,18 L150,18 C180,18 180,46 150,46 L70,46 C44,46 44,30 70,30 L120,30"
-                    fill="none" stroke="#34B6A4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
-              <circle cx="120" cy="30" r="4.5" fill="#5FD8C6"/>
-            </svg>
-          </div>
-          <h3>Built for the good stuff</h3>
-          <p>Switch into track mode on track days to capture your laps, sectors, and personal bests when the road finally opens up.</p>
-        </article>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Vision -->
-  <section class="vision">
-    <div class="wrap">
-      <div class="vision-inner">
-        <div class="eyebrow" style="margin-bottom:16px;">More than a map</div>
-        <h2>Every drive makes the next one better.</h2>
-        <p>driveX isn’t just routing around the rough stuff today — it’s building a living, anonymized picture of the roads so smarter routing, sharper maintenance insight, and better drive recommendations reach every driver, mile after mile.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Beta signup -->
-  <section class="beta">
-    <div class="wrap">
-      <div class="capture">
-        <div class="capture-label">Be first on the road</div>
-        <p class="capture-intro">driveX is opening a limited beta before launch. Beta drivers get early access, a direct line to the team, and a real say in which features ship first — and every drive you take helps make the roads smarter for everyone. Add your email to claim a spot.</p>
-        <div class="capture-row" id="captureForm">
-          <input type="email" id="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email">
-          <button class="btn" id="notifyBtn" type="button">Request beta access</button>
-        </div>
-        <label class="beta-opt" for="betaOpt">
-          <input type="checkbox" id="betaOpt" checked>
-          <span>Count me in for the beta — I’d like early access before launch.</span>
-        </label>
-        <p class="capture-note" id="captureNote">No spam — we’ll email you to confirm, then keep you posted on the beta and launch.</p>
-        <div class="capture-done" id="captureDone" role="status">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FD8C6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          <span id="captureDoneMsg">Almost there — check your inbox and click confirm to lock in your spot.</span>
-        </div>
-        <!-- Hidden Kit (ConvertKit) submission target -->
-        <form id="kitForm" action="https://app.kit.com/forms/9599101/subscriptions" method="post" target="kitSink" style="display:none" aria-hidden="true">
-          <input type="email" name="email_address" id="kitEmail">
-        </form>
-        <iframe name="kitSink" title="kit" style="display:none" aria-hidden="true"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer>
-    <div class="wrap foot-inner">
-      <div>
-        <div class="foot-brand">
-          <svg class="drop-mark" viewBox="0 0 48 60" aria-hidden="true" focusable="false">
-            <path d="M24 4 C13 4 4 12.7 4 23.5 C4 34 24 56 24 56 C24 56 44 34 44 23.5 C44 12.7 35 4 24 4 Z" fill="#0FA3A3"/>
-            <path d="M14.5 24 L17.5 16.5 L20 28 L22.7 20 L25.2 24 L35 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="17.5" cy="16.5" r="2.6" fill="#F5A300"/>
-          </svg><span class="wordmark">drive<b>X</b></span></div>
-        <div class="foot-meta">Driven Technologies · Patent pending</div>
-      </div>
-      <div class="foot-right">
-        <div class="foot-contact">Partnerships &amp; press — <a href="mailto:hello@driventechnologies.co">hello@driventechnologies.co</a></div>
-        <div class="foot-links"><a href="privacy.html">Privacy Policy</a><span class="foot-sep">·</span><a href="terms.html">Terms of Service</a></div>
-        <div class="foot-meta" style="margin-top:8px;">© 2026 Driven Technologies. All rights reserved.</div>
-      </div>
-    </div>
-  </footer>
-
-<script>
-(function(){
-  // ---- Email capture → posts to Kit (ConvertKit) in the background ----
-  var btn = document.getElementById('notifyBtn');
-  var email = document.getElementById('email');
-  var form = document.getElementById('captureForm');
-  var note = document.getElementById('captureNote');
-  var done = document.getElementById('captureDone');
-  var doneMsg = document.getElementById('captureDoneMsg');
-  var betaOpt = document.getElementById('betaOpt');
-  var intro = document.querySelector('.capture-intro');
-  var kitForm = document.getElementById('kitForm');
-  var kitEmail = document.getElementById('kitEmail');
-  function submit(){
-    var v = (email.value || '').trim();
-    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    if(!ok){
-      email.focus();
-      email.style.borderColor = '#F5A300';
-      note.textContent = 'Please enter a valid email address.';
-      note.style.color = '#F5A300';
-      return;
-    }
-    // send to Kit via hidden form -> hidden iframe (no CORS, no API key)
-    try { kitEmail.value = v; kitForm.submit(); } catch(e) {}
-    doneMsg.textContent = betaOpt.checked
-      ? 'Almost there — check your inbox and click confirm to lock in your beta spot.'
-      : 'Almost there — check your inbox and click confirm to finish signing up.';
-    form.style.display = 'none';
-    note.style.display = 'none';
-    if(intro) intro.style.display = 'none';
-    betaOpt.style.display = 'none';
-    done.classList.add('show');
-  }
-  btn.addEventListener('click', submit);
-  email.addEventListener('keydown', function(e){ if(e.key === 'Enter') submit(); });
-
-  // ---- Live road-roughness signal (the signature) ----
-  var canvas = document.getElementById('signal');
-  var ctx = canvas.getContext('2d');
-  var scoreEl = document.getElementById('score');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W=0, H=0, dpr = Math.min(window.devicePixelRatio||1, 2);
-
-  function resize(){
-    var r = canvas.getBoundingClientRect();
-    W = r.width; H = r.height;
-    canvas.width = W*dpr; canvas.height = H*dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  // smooth pseudo-noise from summed sines
-  function noise(x, t){
-    return Math.sin(x*0.9 + t) * 0.5
-         + Math.sin(x*2.3 + t*1.7) * 0.28
-         + Math.sin(x*4.7 + t*0.6) * 0.16
-         + Math.sin(x*9.1 + t*2.3) * 0.09;
-  }
-
-  function draw(t){
-    ctx.clearRect(0,0,W,H);
-    var mid = H*0.5;
-    var steps = 120;
-
-    // faint center reference
-    ctx.strokeStyle = 'rgba(38,44,54,0.9)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(W,mid); ctx.stroke();
-
-    var grad = ctx.createLinearGradient(0,0,W,0);
-    grad.addColorStop(0,'#F5A300');
-    grad.addColorStop(0.45,'#D98C00');
-    grad.addColorStop(1,'#5FD8C6');
-
-    // build the signal: high amplitude (rough) left -> low (smooth) right
-    var pts = [];
-    for(var i=0;i<=steps;i++){
-      var p = i/steps;            // 0..1 across width
-      var x = p*W;
-      var amp = (1-p);            // rough on the left
-      amp = amp*amp;              // ease toward calm
-      var maxA = H*0.40;
-      var y = mid + noise(p*7, t) * amp * maxA;
-      pts.push([x,y]);
-    }
-
-    // area fill
-    ctx.beginPath();
-    ctx.moveTo(0,mid);
-    for(var a=0;a<pts.length;a++) ctx.lineTo(pts[a][0],pts[a][1]);
-    ctx.lineTo(W,mid);
-    ctx.closePath();
-    var fillG = ctx.createLinearGradient(0,0,0,H);
-    fillG.addColorStop(0,'rgba(245,163,0,0.10)');
-    fillG.addColorStop(1,'rgba(95,216,198,0.02)');
-    ctx.fillStyle = fillG;
-    ctx.fill();
-
-    // signal line
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0],pts[0][1]);
-    for(var b=1;b<pts.length;b++) ctx.lineTo(pts[b][0],pts[b][1]);
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 2.4;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // leading marker on the smooth end
-    var last = pts[pts.length-1];
-    ctx.beginPath();
-    ctx.arc(last[0]-3, last[1], 3.5, 0, Math.PI*2);
-    ctx.fillStyle = '#5FD8C6';
-    ctx.fill();
-
-    // smoothness score tied to current right-side calm
-    var roughNow = Math.abs(noise(3.2, t)) + Math.abs(noise(5.6, t*1.3));
-    var score = Math.round(88 + (1 - Math.min(roughNow,1)) * 11); // ~88..99
-    scoreEl.textContent = score;
-  }
-
-  if(reduce){
-    draw(0.6);                    // single static frame
-  } else {
-    var start = performance.now();
-    (function loop(now){
-      var t = (now - start)/1000;
-      draw(t*0.9);
-      requestAnimationFrame(loop);
-    })(start);
-  }
-})();
-</script>
+<section class="join" id="beta"><div class="in">
+  <div><h2>Drive it before launch.</h2><p style="margin-top:16px;font-size:1.1875rem">Beta drivers get the app early and help decide what we build next. It runs on iPhone for now.</p></div>
+  <form class="beta" action="https://app.kit.com/forms/9599101/subscriptions" method="post" target="kit">
+    <label for="email2">Email address</label>
+    <div class="row"><input id="email2" type="email" name="email_address" autocomplete="email" placeholder="name@example.com" required><button class="btn" type="submit">Get beta access</button></div>
+    <p class="msg" role="status">We’ll email you about the beta and the 2027 launch. No spam.</p>
+  </form>
+</div></section>
+<iframe name="kit" title="Sign-up response" hidden></iframe>
+</main>
+<footer class="foot"><div class="in">
+  <div><div class="brand"><img src="assets/logo-dark.svg" alt="SunDrive" width="167" height="44"><span>by Driven Technologies</span></div>Made in Nashville, Tennessee. Patent pending.</div>
+  <ul><li><a href="support.html">Support</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul>
+  <ul><li><a href="mailto:help@driventechnologies.co">help@driventechnologies.co</a></li><li><a href="mailto:hello@driventechnologies.co">hello@driventechnologies.co</a></li></ul>
+  <small>© 2026 Driven Technologies LLC. All rights reserved.</small>
+</div></footer>
+<script src="assets/site.js"></script>
 </body>
 </html>
