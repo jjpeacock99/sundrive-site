@@ -17,117 +17,355 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="favicon-180.png">
-<link rel="stylesheet" href="assets/style.css">
+<style>
+@font-face{font-family:Overpass;src:url(assets/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--night:#0E1B2A;--deep:#0A4A55;--teal:#2CC4BC;--link:#0B6E72;--sun:#FFB81C;--mist:#E3F1F0;--white:#fff;--soft:#465765;
+  --gut:clamp(20px,5vw,72px);--max:1240px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--white);color:var(--night);font:400 1.0625rem/1.6 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(2.75rem,6.6vw,5.5rem);font-weight:800;line-height:.98}
+h2{font-size:clamp(2rem,4.2vw,3.35rem);font-weight:800}
+h3{font-size:1.375rem;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:var(--link);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:4px}
+.in{max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding-inline:var(--gut)}
+.skip{position:absolute;left:-999px;top:0;background:var(--sun);color:var(--night);padding:12px 18px;z-index:9}
+.skip:focus{left:0}
+
+/* header and footer, every page */
+.top{background:var(--night)}
+.top .in{display:flex;align-items:center;gap:28px;min-height:76px}
+.top img{display:block;height:44px;width:auto}
+.top a:first-child{margin-right:auto}
+.top nav{display:flex;gap:28px;align-items:center}
+.top nav a{color:#fff;text-decoration:none;font-weight:600;padding:14px 0 8px}
+.top nav a:hover{text-decoration:underline}
+.btn,.top nav a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:4px 22px 0;border:0;border-radius:8px;background:var(--sun);color:var(--night);font:700 1.0625rem/1.1 Overpass,Arial,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover,.top nav a.btn:hover{background:#FFCB55;text-decoration:none}
+.foot{background:var(--night);color:#B9C8D2;padding-block:56px 44px;font-size:1rem}
+.foot .in{display:grid;grid-template-columns:1fr auto auto;gap:32px 72px}
+.foot img{height:44px;display:block;margin-bottom:14px}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot a{color:#fff;text-decoration:none;display:inline-block;padding:5px 0}
+.foot a:hover{text-decoration:underline}
+.foot small{grid-column:1/-1;font-size:.9375rem;border-top:1px solid #2A3B4C;padding-top:22px}
+
+/* SunDrive by Driven Technologies */
+.brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
+.brand span{font-weight:600;font-size:1rem;line-height:1.1;padding-top:7px;color:#C9D6DE;white-space:nowrap}
+.foot .brand{margin-bottom:14px}.foot .brand img{margin:0}
+
+/* beta form */
+.beta{max-width:520px}
+.beta label{display:block;font-weight:700;margin-bottom:8px}
+.beta .row{display:flex;gap:10px}
+.beta input{flex:1;min-height:52px;padding:4px 16px 0;border:2px solid transparent;border-radius:8px;background:#fff;color:var(--night);font:400 1.0625rem Overpass,Arial,sans-serif}
+.beta input::placeholder{color:#5F6F7C}
+.beta input[aria-invalid=true]{border-color:#C6362B}
+.beta .btn{min-height:52px}
+.beta .msg{margin-top:10px;font-size:1rem}
+.beta.sent label,.beta.sent .row{display:none}
+.beta.sent .msg{font-size:1.1875rem;font-weight:600;margin:0}
+.hp{position:absolute;left:-9999px}
+
+/* text pages */
+.page{max-width:calc(760px + 2*var(--gut));margin-inline:auto;padding:clamp(48px,8vw,88px) var(--gut) 96px}
+.page h1{font-size:clamp(2.4rem,5.6vw,3.75rem)}
+.page h2{font-size:1.5rem;margin:2.4em 0 .5em;letter-spacing:-.012em;scroll-margin-top:24px}
+.page h3{font-size:1.125rem;margin:1.5em 0 .3em}
+.page p{margin:.7em 0}.page .lede{font-size:1.1875rem;color:var(--soft)}
+.page li{margin:.4em 0;max-width:62ch}.page ul,.page ol{padding-left:1.3em}
+.page .updated{color:var(--soft)}
+.page .num{color:var(--link);margin-right:.5em}
+.page .toc{background:var(--mist);padding:20px 24px;margin:2em 0;border-radius:8px}
+.page .toc p{font-weight:700;margin:0 0 .3em}.page .toc ol{columns:2;column-gap:32px;margin:0}
+.page .toc a{color:var(--night)}
+.page .contact,.page .safety{background:var(--mist);padding:20px 24px;border-radius:8px;margin-top:1.4em}
+.page .safety{background:#FFF0CC}
+.page .contact strong,.page .safety strong{display:block}
+.page .legal{font-size:1rem}
+.page details{border-top:1px solid #C9D9DB;padding:4px 0}
+.page details:last-of-type{border-bottom:1px solid #C9D9DB}
+.page summary{cursor:pointer;font-weight:700;font-size:1.1875rem;padding:14px 0;min-height:44px}
+.page details p{margin:0 0 1.1em}
+@media(max-width:1000px){
+  .top .brand{flex-direction:column;align-items:flex-start;gap:0;padding-block:8px}.top .brand span{font-size:.875rem;padding:0 0 0 8px}
+  .top nav{gap:20px}.top nav a{white-space:nowrap}
+}
+@media(max-width:760px){
+  .top nav a:not(.btn){display:none}.top img{height:38px}.top .in{min-height:68px}
+  .foot .in{grid-template-columns:1fr;gap:24px}
+  .page .toc ol{columns:1}
+}
+@media(max-width:460px){.top .in{gap:12px}.top nav a.btn{padding-inline:14px;font-size:1rem}.foot .brand{flex-direction:column;align-items:flex-start;gap:0}.foot .brand span{padding:0 0 0 8px}.beta .row{flex-direction:column}.beta input{flex:none}}
+@media(max-width:350px){.top img{height:32px}.top .brand span{font-size:.8125rem}.top nav a.btn{padding-inline:10px;font-size:.9375rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* legal pages */
+.band{background:linear-gradient(100deg,#0E1B2A 30%,#0C3341 68%,#0B5A63);color:#fff;overflow:hidden}
+.band .in{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-top:clamp(36px,5vw,64px)}
+.band h1{font-size:clamp(2.5rem,6vw,4.25rem)}
+.band p{margin:14px 0 clamp(36px,5vw,60px);color:#C9D6DE;font-size:1.125rem}
+.band svg{display:block;height:clamp(130px,17vw,210px);width:auto;margin-bottom:-2px}
+.road{height:6px;background:linear-gradient(90deg,#FFB81C 8%,#2CC4BC 62%)}
+.doc{display:grid;grid-template-columns:250px minmax(0,760px);gap:0 clamp(40px,6vw,96px);max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding:clamp(36px,5vw,64px) var(--gut) 104px}
+.doc .toc{position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;background:none;padding:0;margin:0;border-radius:0}
+.doc .toc p{font-size:1.125rem;margin:0 0 8px}
+.doc .toc ol{columns:1;list-style:none;padding:0;margin:0}
+.doc .toc li{margin:0;border-top:1px solid #D5E3E3}
+.doc .toc a{display:block;padding:10px 0 8px;color:var(--night);text-decoration:none;line-height:1.3}
+.doc .toc a:hover{color:var(--link);text-decoration:underline}
+.doc h2{font-size:clamp(1.6rem,2.6vw,2rem);font-weight:800;letter-spacing:-.018em;line-height:1.15;margin:2em 0 .6em;padding-top:1.5em;border-top:1px solid #D5E3E3;scroll-margin-top:0}
+.doc h2 .num{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;margin-right:.55em;padding-top:.12em;border-radius:50%;background:var(--sun);color:var(--night);font-size:.62em;letter-spacing:0;vertical-align:.18em}
+.doc h3{font-size:1.1875rem;margin:1.8em 0 .35em}
+.doc .lede{font-size:1.25rem;margin-top:0;color:var(--night)}
+.doc ul{padding-left:1.15em}
+.doc li::marker{color:#0B8F8C}
+.doc li ul{list-style:none;padding:0;margin:14px 0 22px}
+.doc li ul li{border-top:1px solid #D5E3E3;margin:0;padding:12px 0 10px}
+.doc li ul li:last-child{border-bottom:1px solid #D5E3E3}
+.doc .contact{background:var(--night);color:#fff;padding:26px 28px}
+.doc .contact strong{font-size:1.25rem;margin-bottom:6px}
+.doc .contact a{color:var(--sun)}
+.doc .safety strong{font-size:1.125rem;margin-bottom:4px}
+@media(max-width:900px){.doc{grid-template-columns:minmax(0,1fr)}.doc .toc{position:static;max-height:none;background:var(--mist);padding:20px 22px 14px;border-radius:8px;margin-bottom:36px}.doc .toc li{border-color:#C5DAD9}}
+@media(min-width:560px) and (max-width:900px){.doc .toc ol{columns:2;column-gap:32px}.doc .toc li{break-inside:avoid}}
+@media(max-width:460px){.band .in{gap:8px}.band svg{height:104px}}
+@media print{.top nav,.foot,.doc .toc,.band svg,.road{display:none}.top,.band{background:none;color:#000}.doc{display:block;padding-top:0}.band p{color:#000}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="in">
-  <a href="./" class="brand" aria-label="SunDrive by Driven Technologies, home"><img src="assets/logo-dark.svg" alt="" width="167" height="44"><span>by Driven Technologies</span></a>
+  <a href="./" class="brand" aria-label="SunDrive by Driven Technologies, home"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTM4IDMwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdW5Ecml2ZSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiAtNCkgc2NhbGUoLjMpIj48bGluZSB4MT0iMjc0LjIiIHkxPSI1MTkuMyIgeDI9IjIxMS41IiB5Mj0iNTM5LjYiIHN0cm9rZT0iI0ZGQjgxQyIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjI3NC4yIiB5MT0iMzY0LjciIHgyPSIyMTEuNSIgeTI9IjM0NC40IiBzdHJva2U9IiNGRkI4MUMiIHN0cm9rZS13aWR0aD0iNTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzNjUuMSIgeTE9IjIzOS43IiB4Mj0iMzI2LjMiIHkyPSIxODYuNCIgc3Ryb2tlPSIjRkZCODFDIiBzdHJva2Utd2lkdGg9IjU4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNTEyLjAiIHkxPSIxOTIuMCIgeDI9IjUxMi4wIiB5Mj0iMTI2LjAiIHN0cm9rZT0iI0ZGQjgxQyIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjY1OC45IiB5MT0iMjM5LjciIHgyPSI2OTcuNyIgeTI9IjE4Ni40IiBzdHJva2U9IiNGRkI4MUMiIHN0cm9rZS13aWR0aD0iNTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI3NDkuOCIgeTE9IjM2NC43IiB4Mj0iODEyLjUiIHkyPSIzNDQuNCIgc3Ryb2tlPSIjRkZCODFDIiBzdHJva2Utd2lkdGg9IjU4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNzQ5LjgiIHkxPSI1MTkuMyIgeDI9IjgxMi41IiB5Mj0iNTM5LjYiIHN0cm9rZT0iI0ZGQjgxQyIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNTEyIiBjeT0iNDQyIiByPSIxOTYiIGZpbGw9IiNGRkI4MUMiLz48cGF0aCBkPSJNMzc5LjIgNDQ3LjkgTDQyMC42IDM1OS40IEw0NjcuOCA1MTIuOCBMNTA5LjEgNDI0LjMgTDU0MS41IDQ0Ny45IEw2NDQuOCA0NDcuOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEUxQjJBIiBzdHJva2Utd2lkdGg9IjQxLjMwMDAwMDAwMDAwMDAwNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDIwLjYiIGN5PSIzNTkuNCIgcj0iMzMiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMzE5LjcgNTkyLjIgQTI0NCAyNDQgMCAwIDAgNzA0LjMgNTkyLjIgQzY2NS44IDcxNS4zIDU3Ny40IDgzOC4zIDUxMiA5MTYgQzQ0Ni42IDgzOC4zIDM1OC4yIDcxNS4zIDMxOS43IDU5Mi4yWiIgZmlsbD0iIzJDQzRCQyIgc3Ryb2tlPSIjMkNDNEJDIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMC4wIDIxMikgc2NhbGUoMC4xNzYwMCAtMC4xNzYwMCkiIGQ9Ik00MiAyMTBIMjI0UTIyOCAxNzEgMjUxLjAgMTUwLjVRMjc0IDEzMCAzMTEgMTMwUTM0OSAxMzAgMzcxLjAgMTQ3LjVRMzkzIDE2NSAzOTMgMTk2UTM5MyAyMjIgMzc1LjUgMjM5LjBRMzU4IDI1NiAzMzIuNSAyNjcuMFEzMDcgMjc4IDI2MCAyOTJRMTkyIDMxMyAxNDkuMCAzMzQuMFExMDYgMzU1IDc1LjAgMzk2LjBRNDQgNDM3IDQ0IDUwM1E0NCA2MDEgMTE1LjAgNjU2LjVRMTg2IDcxMiAzMDAgNzEyUTQxNiA3MTIgNDg3LjAgNjU2LjVRNTU4IDYwMSA1NjMgNTAySDM3OFEzNzYgNTM2IDM1My4wIDU1NS41UTMzMCA1NzUgMjk0IDU3NVEyNjMgNTc1IDI0NC4wIDU1OC41UTIyNSA1NDIgMjI1IDUxMVEyMjUgNDc3IDI1Ny4wIDQ1OC4wUTI4OSA0MzkgMzU3IDQxN1E0MjUgMzk0IDQ2Ny41IDM3My4wUTUxMCAzNTIgNTQxLjAgMzEyLjBRNTcyIDI3MiA1NzIgMjA5UTU3MiAxNDkgNTQxLjUgMTAwLjBRNTExIDUxIDQ1My4wIDIyLjBRMzk1IC03IDMxNiAtN1EyMzkgLTcgMTc4LjAgMTguMFExMTcgNDMgODAuNSA5Mi4wUTQ0IDE0MSA0MiAyMTBaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDMzLjggMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTYxMyA1NThWMEg0NDJWNzZRNDE2IDM5IDM3MS41IDE2LjVRMzI3IC02IDI3MyAtNlEyMDkgLTYgMTYwLjAgMjIuNVExMTEgNTEgODQuMCAxMDUuMFE1NyAxNTkgNTcgMjMyVjU1OEgyMjdWMjU1UTIyNyAxOTkgMjU2LjAgMTY4LjBRMjg1IDEzNyAzMzQgMTM3UTM4NCAxMzcgNDEzLjAgMTY4LjBRNDQyIDE5OSA0NDIgMjU1VjU1OFoiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NDguMSAyMTIpIHNjYWxlKDAuMTc2MDAgLTAuMTc2MDApIiBkPSJNNjE3IDMyNlYwSDQ0N1YzMDNRNDQ3IDM1OSA0MTguMCAzOTAuMFEzODkgNDIxIDM0MCA0MjFRMjkxIDQyMSAyNjIuMCAzOTAuMFEyMzMgMzU5IDIzMyAzMDNWMEg2MlY1NThIMjMzVjQ4NFEyNTkgNTIxIDMwMy4wIDU0Mi41UTM0NyA1NjQgNDAyIDU2NFE1MDAgNTY0IDU1OC41IDUwMC41UTYxNyA0MzcgNjE3IDMyNloiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NjIuMyAyMTIpIHNjYWxlKDAuMTc2MDAgLTAuMTc2MDApIiBkPSJNNjkzIDM1MVE2OTMgMjQ4IDY0Ny41IDE2OC4wUTYwMiA4OCA1MTguNSA0NC4wUTQzNSAwIDMyNSAwSDYyVjcwMkgzMjVRNDM2IDcwMiA1MTkuMCA2NTguMFE2MDIgNjE0IDY0Ny41IDUzNC41UTY5MyA0NTUgNjkzIDM1MVpNNTE5IDM1MVE1MTkgNDQ4IDQ2NS4wIDUwMi4wUTQxMSA1NTYgMzE0IDU1NkgyMzNWMTQ4SDMxNFE0MTEgMTQ4IDQ2NS4wIDIwMS4wUTUxOSAyNTQgNTE5IDM1MVoiIGZpbGw9IiNGRkI4MUMiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3ODUuOCAyMTIpIHNjYWxlKDAuMTc2MDAgLTAuMTc2MDApIiBkPSJNNDA4IDU2NFYzODNIMzYxUTI5NyAzODMgMjY1LjAgMzU1LjVRMjMzIDMyOCAyMzMgMjU5VjBINjJWNTU4SDIzM1Y0NjVRMjYzIDUxMSAzMDguMCA1MzcuNVEzNTMgNTY0IDQwOCA1NjRaIiBmaWxsPSIjRkZCODFDIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODU2LjggMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTQ2IDcwOFE0NiA3NDggNzQuNSA3NzQuNVExMDMgODAxIDE0OCA4MDFRMTkyIDgwMSAyMjAuNSA3NzQuNVEyNDkgNzQ4IDI0OSA3MDhRMjQ5IDY2OSAyMjAuNSA2NDIuNVExOTIgNjE2IDE0OCA2MTZRMTAzIDYxNiA3NC41IDY0Mi41UTQ2IDY2OSA0NiA3MDhaTTIzMyA1NThWMEg2MlY1NThaIiBmaWxsPSIjRkZCODFDIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTA0LjMgMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTMxMyAxNjAgNDM0IDU1OEg2MTZMNDE4IDBIMjA3TDkgNTU4SDE5MloiIGZpbGw9IiNGRkI4MUMiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDEwLjEgMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTU4NSAyMzhIMTk4UTIwMiAxODYgMjMxLjUgMTU4LjVRMjYxIDEzMSAzMDQgMTMxUTM2OCAxMzEgMzkzIDE4NUg1NzVRNTYxIDEzMCA1MjQuNSA4Ni4wUTQ4OCA0MiA0MzMuMCAxNy4wUTM3OCAtOCAzMTAgLThRMjI4IC04IDE2NC4wIDI3LjBRMTAwIDYyIDY0LjAgMTI3LjBRMjggMTkyIDI4IDI3OVEyOCAzNjYgNjMuNSA0MzEuMFE5OSA0OTYgMTYzLjAgNTMxLjBRMjI3IDU2NiAzMTAgNTY2UTM5MSA1NjYgNDU0LjAgNTMyLjBRNTE3IDQ5OCA1NTIuNSA0MzUuMFE1ODggMzcyIDU4OCAyODhRNTg4IDI2NCA1ODUgMjM4Wk00MTMgMzMzUTQxMyAzNzcgMzgzLjAgNDAzLjBRMzUzIDQyOSAzMDggNDI5UTI2NSA0MjkgMjM1LjUgNDA0LjBRMjA2IDM3OSAxOTkgMzMzWiIgZmlsbD0iI0ZGQjgxQyIvPjwvc3ZnPg==" alt="" width="167" height="44"><span>by Driven Technologies</span></a>
   <nav aria-label="Main"><a href="./#features">What it does</a><a href="./#how">How it works</a><a href="support.html">Support</a><a class="btn" href="./#beta">Get beta access</a></nav>
 </div></header>
-<main class="page" id="main">
-<h1>Privacy Policy</h1>
-<p class="updated">Operated by Driven Technologies. Last updated: December 30, 2026</p>
-<p class="lede">This Privacy Policy explains how Driven Technologies ("we," "us," or "our") collects, uses, and shares information when you use the SunDrive mobile application and related services (the "App"). By creating an account or using the App, you agree to this Policy.</p>
+<main id="main">
+<div class="band"><div class="in"><div><h1>Privacy Policy</h1>
+<p>Operated by Driven Technologies. Effective December 31, 2026</p></div>
+<svg viewBox="130 84 764 838" role="img" aria-label="SunDrive logo"><line x1="274.2" y1="519.3" x2="211.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="274.2" y1="364.7" x2="211.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="365.1" y1="239.7" x2="326.3" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="512.0" y1="192.0" x2="512.0" y2="126.0" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="658.9" y1="239.7" x2="697.7" y2="186.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="364.7" x2="812.5" y2="344.4" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><line x1="749.8" y1="519.3" x2="812.5" y2="539.6" stroke="#FFB81C" stroke-width="58" stroke-linecap="round"/><circle cx="512" cy="442" r="196" fill="#FFB81C"/><path d="M379.2 447.9 L420.6 359.4 L467.8 512.8 L509.1 424.3 L541.5 447.9 L644.8 447.9" fill="none" stroke="#0E1B2A" stroke-width="41.300000000000004" stroke-linecap="round" stroke-linejoin="round"/><circle cx="420.6" cy="359.4" r="33" fill="#FFFFFF"/><path d="M319.7 592.2 A244 244 0 0 0 704.3 592.2 C665.8 715.3 577.4 838.3 512 916 C446.6 838.3 358.2 715.3 319.7 592.2Z" fill="#2CC4BC" stroke="#2CC4BC" stroke-width="20" stroke-linejoin="round"/></svg></div></div>
+<div class="road"></div>
+<div class="page doc">
+<nav class="toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#s1">Information We Collect</a></li><li><a href="#s2">How We Use Information</a></li><li><a href="#s3">How We Share Information</a></li><li><a href="#s4">Data Retention &amp; Deletion</a></li><li><a href="#s5">Your Rights</a></li><li><a href="#s6">Security</a></li><li><a href="#s7">Children’s Privacy</a></li><li><a href="#s8">International Users</a></li><li><a href="#s9">Changes to This Policy</a></li><li><a href="#s10">Contact Us</a></li></ol></nav>
+<div>
+<p class="lede">This Privacy Policy explains how Driven Technologies (“we,” “us,” “our”)
+collects, uses, and shares information when you use the SunDrive mobile application and related
+services (the “Service”). By creating an account or using the Service, you agree to
+this Policy.</p>
 
-  <nav class="toc">
-    <p>Contents</p>
-    <ol>
-      <li><a href="#s1">Information We Collect</a></li>
-      <li><a href="#s2">How We Use Your Information</a></li>
-      <li><a href="#s3">How Your Information Is Shared</a></li>
-      <li><a href="#s4">Location Data</a></li>
-      <li><a href="#s5">Data Retention</a></li>
-      <li><a href="#s6">Security</a></li>
-      <li><a href="#s7">Your Rights and Choices</a></li>
-      <li><a href="#s8">Children's Privacy</a></li>
-      <li><a href="#s9">Changes to This Policy</a></li>
-      <li><a href="#s10">Contact Us</a></li>
-    </ol>
-  </nav>
 
-  <h2 id="s1"><span class="num">1</span>Information We Collect</h2>
 
-  <h3>Account information</h3>
-  <ul>
-    <li>Name and email address you provide when registering.</li>
-    <li>Authentication details when you sign in with Google or Apple (we receive a basic profile and email; we do not receive your Google or Apple password).</li>
-    <li>A securely hashed password if you register with email.</li>
-  </ul>
+<h2 id="s1"><span class="num">1</span>Information We Collect</h2>
+<h3>Account information</h3>
+<p>When you create an account we collect your email address and, optionally, your name. If you
+sign in with Google or Apple, we receive a verified identifier and basic profile information
+(such as your email) from that provider. Passwords are stored only as salted hashes; we never
+store them in plain text.</p>
 
-  <h3>Location and trip data</h3>
-  <ul>
-    <li>Precise GPS location, used to provide turn-by-turn navigation and route guidance.</li>
-    <li>Route and trip records, including start/end points, distance, and duration.</li>
-    <li>Road-quality (roughness) and motion-sensor data recorded during drives to map road conditions.</li>
-  </ul>
+<h3>Location information</h3>
+<p>SunDrive is a driving, navigation, and road-quality app, so location is central to how it works.
+With your permission we collect precise GPS location, including <strong>background location while
+you are actively navigating or recording a drive</strong>, in order to provide turn-by-turn
+navigation and measure road conditions. You can revoke location access at any time in
+your device settings; some features will not function without it.</p>
 
-  <h3>Vehicle and insurance information</h3>
-  <ul>
-    <li>Vehicle details you choose to add.</li>
-    <li>Insurance information you choose to store, such as insurer name, member ID, policy dates, phone number, and an optional photo of your insurance card. Sensitive fields such as your policy number are stored in protected form and shown to you only after re-authentication.</li>
-  </ul>
+<h3>Motion and road-quality data</h3>
+<p>We collect device motion/accelerometer readings and derived road-roughness measurements to
+detect potholes, rough patches, and other road events. These measurements are associated with
+location. They always power your own drive history, scores and vehicle wear estimates.</p>
 
-  <h3>Device and usage information</h3>
-  <ul>
-    <li>Device type, operating system, app version, and language settings.</li>
-    <li>App interactions and diagnostic/crash information used to improve reliability.</li>
-  </ul>
+<h3>Sharing your road data is your choice</h3>
+<p>Separately from the Terms of Service, the app asks whether you want to <strong>share your road
+data</strong>, and you can change your answer at any time in Settings. It is off until you say
+yes. Navigation, drive recording, your own drives and scores, and hazards you report yourself
+work the same either way. We record your answer, when you gave it, and which version of the
+question you saw. When it is on:</p>
+<ul>
+  <li><strong>Shared road-quality maps</strong> — your road measurements are added to the shared
+    map in aggregated, de-identified form, so what other users see is not linked to you, and
+    hazards the app detects on its own during your drives are pinned on the map.</li>
+  <li><strong>Improving our detection models</strong> — the individual sensor readings behind a
+    road event you label, including the location and the raw motion waveform, are retained
+    <strong>linked to your account</strong>, so that we can correct and retrain the detector.</li>
+  <li><strong>Price ranges</strong> — maintenance costs you log count toward anonymous price
+    ranges shown to other users (only where at least five drivers contribute).</li>
+  <li><strong>Road-quality reports for partners</strong> — the shared map is offered to partners
+    such as road agencies, de-identified and only for areas where at least three drivers
+    contributed.</li>
+</ul>
+<p>Turning it off stops all of this for new drives, removes your past drives from the shared map,
+deletes the labelled sensor readings, and removes hazards the app pinned automatically for you.
+Figures already published in aggregated, de-identified form are not recalled. Hazards you
+reported yourself stay on the map until they expire.</p>
 
-  <h2 id="s2"><span class="num">2</span>How We Use Your Information</h2>
-  <ul>
-    <li>Provide navigation, routing, lane guidance, weather, and road-condition features.</li>
-    <li>Create and secure your account and authenticate sign-ins.</li>
-    <li>Store and display the vehicle and insurance information you add.</li>
-    <li>Maintain, troubleshoot, and improve the App and its features.</li>
-    <li>Communicate with you about your account or service changes.</li>
-    <li>Comply with legal obligations and enforce our Terms of Service.</li>
-  </ul>
+<h3>Vehicle, maintenance, and insurance information</h3>
+<p>If you choose to add a vehicle, we collect details you provide such as make, model, year,
+VIN, mileage, and maintenance records (including service dates, costs, locations, and notes).
+If you choose to record insurance details, we collect the insurer, policy dates, policy number, member ID, and the insurer’s phone number. <strong>Policy numbers are encrypted at rest</strong> and are shown back to you only
+after you re-enter your account password.</p>
 
-  <h2 id="s3"><span class="num">3</span>How Your Information Is Shared</h2>
-  <p>We do not sell your personal information. We share information only as described here:</p>
-  <ul>
-    <li>Service providers that help us operate the App, under agreements limiting their use of your data — including Google (routing, sign-in), Mapbox (lane and directions data), and Apple (sign-in and CarPlay). Your device shares location with these mapping providers to return routes and guidance.</li>
-    <li>Weather providers that return conditions for your location along a route.</li>
-    <li>Legal and safety disclosures when required by law or to protect rights, safety, and security.</li>
-    <li>Business transfers in connection with a merger, acquisition, or sale of assets, subject to this Policy.</li>
-  </ul>
-  <p>Third-party services process data under their own privacy policies. Please review Google, Apple, and Mapbox privacy policies for how they handle location and account data.</p>
+<h3>Vehicles you share</h3>
+<p>If you share a vehicle with someone, they can see its details, maintenance records and insurance information, including the policy number. You can remove their access at any time.</p>
 
-  <h2 id="s4"><span class="num">4</span>Location Data</h2>
-  <p>Navigation and road-condition features require precise location. You can grant or revoke location permission at any time in your device settings. Revoking location will disable navigation and related features. We collect location only while you are using these features as described above.</p>
+<h3>Photos and documents you upload</h3>
+<p>If you attach a photo to a road hazard you report, or upload a maintenance receipt, repair
+quote, or insurance document, we store that image. When you <em>scan</em> a receipt, quote,
+or insurance card, the image is also sent to an AI provider to read the details from it
+(amounts, dates, shop, insurer, policy number; see “How We Share Information”
+below). The app asks for your permission before the first scan, and you can withdraw it in
+Settings at any time; entering details by hand never sends an image to the AI provider.
+Images you upload are deleted when you delete your account.</p>
 
-  <h2 id="s5"><span class="num">5</span>Data Retention</h2>
-  <p>We keep your information for as long as your account is active or as needed to provide the App, comply with legal obligations, resolve disputes, and enforce our agreements. You may request deletion of your account and associated data as described below.</p>
+<h3>Driving, trip, and event data</h3>
+<p>We collect data about your trips and sessions (routes, timing, speed, and lap or track runs if you have recorded any) and any road-event labels or feedback you submit.</p>
 
-  <h2 id="s6"><span class="num">6</span>Security</h2>
-  <p>We use administrative, technical, and organizational measures designed to protect your information, including protected storage of sensitive fields. No method of transmission or storage is completely secure, and we cannot guarantee absolute security.</p>
+<h3>Device and diagnostic information</h3>
+<p>We collect basic device information and crash/error diagnostics (via Sentry) to keep the
+Service reliable.</p>
 
-  <h2 id="s7"><span class="num">7</span>Your Rights and Choices</h2>
-  <ul>
-    <li>Access, update, or delete information stored in your account, including vehicle and insurance details.</li>
-    <li>Request deletion of your account by contacting us at the address below.</li>
-    <li>Control location and notification permissions through your device settings.</li>
-  </ul>
-  <p>Depending on where you live, you may have additional rights (for example, under GDPR or the CCPA/CPRA). Contact us to exercise these rights.</p>
+<h3>Usage statistics</h3>
+<p>Usage statistics are <strong>off unless you turn them on</strong>. The app asks you once, and
+nothing is recorded for your account until you say yes. If you do, to see which parts of the app
+work and where people get stuck, we record a small set of app events in our own database: for example that an account was created, a vehicle was added, a drive
+started or finished (with its distance rounded to 0.1 km and its duration), a permission was
+granted or declined, or a road-event question was answered. An event holds only fixed categories,
+bounded numbers and yes/no values: never your location, route, VIN, email, or anything you typed.
+No third party receives these events, and no analytics or advertising SDK is in the app. You can
+change your answer at any time in Settings → “Share usage statistics”; turning it
+off stops all recording for your account and unlinks the events already recorded from it.</p>
 
-  <h2 id="s8"><span class="num">8</span>Children's Privacy</h2>
-  <p>The App is not directed to children under 13 (or the minimum age required in your jurisdiction), and we do not knowingly collect their personal information. If you believe a child has provided us information, contact us and we will delete it.</p>
+<h3>This website and the beta list</h3>
+<p>If you sign up for the beta at driventechnologies.co, we collect your email address and use it to contact you about the beta and the launch. Kit, our email provider, stores the list and sends the messages. Every message has an unsubscribe link, and you can ask us to remove you. The website is hosted by GitHub, which may log visitors’ IP addresses for security. We don’t put ads or analytics on it.</p>
 
-  <h2 id="s9"><span class="num">9</span>Changes to This Policy</h2>
-  <p>We may update this Policy from time to time. We will revise the "Last updated" date above and, where appropriate, provide additional notice in the App. Continued use of the App after changes take effect constitutes acceptance of the updated Policy.</p>
+<h2 id="s2"><span class="num">2</span>How We Use Information</h2>
+<ul>
+  <li>Provide navigation, drive recording, and road-quality features.</li>
+  <li>Maintain your account, vehicles, and history.</li>
+  <li>If you choose to share your road data: build aggregated, de-identified road-condition
+    maps and price ranges, and improve our road-event detection models, using sensor readings
+    that remain linked to your account until you turn sharing off or delete your account (see
+    “Sharing your road data is your choice” above).</li>
+  <li>Diagnose problems, prevent abuse, and keep the Service secure.</li>
+  <li>If you turn usage statistics on: count how the app is used, in aggregate, to improve it.</li>
+  <li>Communicate with you about the Service, including the beta if you signed up for it.</li>
+</ul>
 
-  <h2 id="s10"><span class="num">10</span>Contact Us</h2>
-  <p>Questions or requests regarding this Policy or your data:</p>
-  <div class="contact">
-    <strong>Driven Technologies</strong>
-    Email: <a href="mailto:help@driventechnologies.co">help@driventechnologies.co</a><br>
-    6339 Charlotte Pike Unit #D202<br>
-    Nashville, TN 37209, USA
-  </div>
+<h2 id="s3"><span class="num">3</span>How We Share Information</h2>
+<p>We do <strong>not</strong> sell your personal information. We share information only:</p>
+<ul>
+  <li><strong>Service providers</strong> that operate the Service on our behalf. These providers
+    may process location and other data to perform their functions:
+    <ul>
+      <li><strong>Google</strong> — maps, places, directions, road data and, as a backup source, weather; and sign-in.</li>
+      <li><strong>Apple</strong> — sign-in; and speech recognition for CarPlay voice search, which
+        iOS may send to Apple to transcribe. The transcript is then sent to Google as search text.</li>
+      <li><strong>Mapbox</strong> — lane-level guidance. Receives the start and end coordinates
+        of a trip you are navigating.</li>
+      <li><strong>OpenStreetMap / Overpass</strong> — posted speed limits. Receives coordinates
+        along your route.</li>
+      <li><strong>Open-Meteo</strong> — weather along your route and at a point (the main weather
+        source). Receives coordinates.</li>
+      <li><strong>US National Weather Service</strong> — weather alerts along your route. Receives coordinates.</li>
+      <li><strong>Tomorrow.io</strong> — weather along your route. Receives coordinates.</li>
+      <li><strong>Anthropic</strong> — AI features, and only with your permission, which the app
+        asks for before the first use and you can withdraw in Settings. With the
+        <em>AI assistant</em> allowed: the words of a smart search and where the map is, an
+        AI-planned drive's request and starting location, a vehicle's year, make, model and
+        trim (to build its maintenance schedule), and the text of feedback you send (to title
+        it). With <em>AI document scanning</em> allowed: images of maintenance receipts, repair
+        quotes and insurance cards you scan, to read the details on them. Without permission
+        nothing is sent: search looks up exactly what you type, you plan drives yourself,
+        schedules use our standard table, and you enter document details by hand.</li>
+      <li><strong>Amazon Web Services</strong> — object storage for uploaded images and
+        recorded drive data.</li>
+      <li><strong>Railway</strong> — application and database hosting.</li>
+      <li><strong>Expo</strong> — app delivery and updates.</li>
+      <li><strong>Sentry</strong> — crash and error reporting.</li>
+      <li><strong>Resend</strong> — sends account email (password-reset codes and service
+        messages). Receives your email address and the message.</li>
+      <li><strong>GitHub</strong> — our issue tracker. Feedback you send is filed there with your
+        name, account id, app version and device model, so we can follow up. Deleting your
+        account does not remove feedback already filed; email us to have it removed.</li>
+      <li><strong>RainViewer</strong> — weather-radar overlay. The app requests map tiles
+        directly, which reveals the broad region of the map you are viewing (tiles are
+        limited to a zoom level covering hundreds of kilometres), but not your precise
+        position.</li>
+      <li><strong>NHTSA vPIC</strong> — the public US vehicle catalog, used to populate the
+        make and model lists when you add a vehicle. Receives the make and model year you
+        are browsing. No personal information and no VIN are sent.</li>
+    </ul>
+  </li>
+  <li><strong>Other users, in aggregated/de-identified form</strong> — if you choose to share
+    your road data, road-quality and hazard data on the shared maps and maintenance price
+    ranges; and track event leaderboards, if you joined one.</li>
+  <li><strong>Other users, when you report a hazard</strong> — its location, type and anything you write about it. Your name is not shown.</li>
+  <li><strong>People you share a vehicle with</strong> — see “Vehicles you share” above.</li>
+  <li><strong>Partners such as road agencies</strong> — if you choose to share your road data,
+    de-identified road-quality data for areas where at least three drivers contributed. No
+    account details, drives or individual readings are included.</li>
+  <li><strong>Legal reasons</strong> — to comply with law or protect rights, safety, and the
+    integrity of the Service.</li>
+  <li><strong>Business transfers</strong> — in connection with a merger, acquisition, or sale of
+    assets.</li>
+</ul>
+
+<h2 id="s4"><span class="num">4</span>Data Retention &amp; Deletion</h2>
+<p>We retain your information for as long as your account is active or as needed to provide the
+Service. Usage statistics are deleted after 400 days. When you delete a vehicle it is soft-deleted so your history is preserved unless you ask
+us to remove it.</p>
+
+<p><strong>Deleting your account erases your data, not just your login.</strong> We permanently
+delete your drives and recorded routes, your road-event sensor readings and labels, the hazards
+you reported and your votes on others, your vehicles and maintenance history, your insurance
+details, your saved routes, and every image you uploaded — including receipts, quotes, insurance
+documents, hazard photos, and raw drive recordings held in object storage. You may request access
+to or deletion of your personal information by contacting us at
+<a href="mailto:help@driventechnologies.co">help@driventechnologies.co</a>.</p>
+
+<p>If you added a repair quote or insurance details to a vehicle that belongs to someone else, those details stay with that vehicle, without any image you uploaded.</p>
+
+<p>Three things are retained after account deletion, because they are no longer associated with
+you: aggregated, de-identified road-quality and hazard data contributed to the shared maps,
+aggregated service-cost figures, and usage-statistics events, with the link to your account
+removed (until they are deleted after 400 days). Individual road hazards also expire on their own over time
+depending on the kind of hazard — a reported stalled vehicle within hours, a pothole after
+several months.</p>
+
+<h2 id="s5"><span class="num">5</span>Your Rights</h2>
+<p>Depending on where you live (for example under the GDPR or California’s CCPA/CPRA), you
+may have rights to access, correct, delete, or port your personal information, and to object to or
+restrict certain processing. To exercise these rights, contact
+<a href="mailto:help@driventechnologies.co">help@driventechnologies.co</a>. We will not discriminate against you for
+exercising them.</p>
+
+<h2 id="s6"><span class="num">6</span>Security</h2>
+<p>We use industry-standard measures to protect your information, including encryption in transit
+and hashed passwords. No method of transmission or storage is completely secure, and we cannot
+guarantee absolute security.</p>
+
+<h2 id="s7"><span class="num">7</span>Children’s Privacy</h2>
+<p>The Service is not directed to children under 13 (or the minimum age required in your
+jurisdiction), and we do not knowingly collect their personal information. If you believe a child
+has provided us information, contact us and we will delete it.</p>
+
+<h2 id="s8"><span class="num">8</span>International Users</h2>
+<p>We operate in the United States. If you use the Service from outside the United States, your
+information may be transferred to and processed in the United States.</p>
+
+<h2 id="s9"><span class="num">9</span>Changes to This Policy</h2>
+<p>We may update this Policy from time to time. We will revise the “Effective” date
+above and, for material changes, provide additional notice within the Service.</p>
+
+<h2 id="s10"><span class="num">10</span>Contact Us</h2>
+<div class="contact"><strong>Driven Technologies LLC</strong>Email: <a href="mailto:help@driventechnologies.co">help@driventechnologies.co</a><br>6339 Charlotte Pike Unit #D202<br>Nashville, TN 37209, USA</div>
+</div>
+</div>
 </main>
 <footer class="foot"><div class="in">
-  <div><div class="brand"><img src="assets/logo-dark.svg" alt="SunDrive" width="167" height="44"><span>by Driven Technologies</span></div>Made in Nashville, Tennessee. Patent pending.</div>
+  <div><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTM4IDMwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdW5Ecml2ZSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiAtNCkgc2NhbGUoLjMpIj48bGluZSB4MT0iMjc0LjIiIHkxPSI1MTkuMyIgeDI9IjIxMS41IiB5Mj0iNTM5LjYiIHN0cm9rZT0iI0ZGQjgxQyIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjI3NC4yIiB5MT0iMzY0LjciIHgyPSIyMTEuNSIgeTI9IjM0NC40IiBzdHJva2U9IiNGRkI4MUMiIHN0cm9rZS13aWR0aD0iNTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzNjUuMSIgeTE9IjIzOS43IiB4Mj0iMzI2LjMiIHkyPSIxODYuNCIgc3Ryb2tlPSIjRkZCODFDIiBzdHJva2Utd2lkdGg9IjU4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNTEyLjAiIHkxPSIxOTIuMCIgeDI9IjUxMi4wIiB5Mj0iMTI2LjAiIHN0cm9rZT0iI0ZGQjgxQyIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjY1OC45IiB5MT0iMjM5LjciIHgyPSI2OTcuNyIgeTI9IjE4Ni40IiBzdHJva2U9IiNGRkI4MUMiIHN0cm9rZS13aWR0aD0iNTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI3NDkuOCIgeTE9IjM2NC43IiB4Mj0iODEyLjUiIHkyPSIzNDQuNCIgc3Ryb2tlPSIjRkZCODFDIiBzdHJva2Utd2lkdGg9IjU4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iNzQ5LjgiIHkxPSI1MTkuMyIgeDI9IjgxMi41IiB5Mj0iNTM5LjYiIHN0cm9rZT0iI0ZGQjgxQyIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNTEyIiBjeT0iNDQyIiByPSIxOTYiIGZpbGw9IiNGRkI4MUMiLz48cGF0aCBkPSJNMzc5LjIgNDQ3LjkgTDQyMC42IDM1OS40IEw0NjcuOCA1MTIuOCBMNTA5LjEgNDI0LjMgTDU0MS41IDQ0Ny45IEw2NDQuOCA0NDcuOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEUxQjJBIiBzdHJva2Utd2lkdGg9IjQxLjMwMDAwMDAwMDAwMDAwNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDIwLjYiIGN5PSIzNTkuNCIgcj0iMzMiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNMzE5LjcgNTkyLjIgQTI0NCAyNDQgMCAwIDAgNzA0LjMgNTkyLjIgQzY2NS44IDcxNS4zIDU3Ny40IDgzOC4zIDUxMiA5MTYgQzQ0Ni42IDgzOC4zIDM1OC4yIDcxNS4zIDMxOS43IDU5Mi4yWiIgZmlsbD0iIzJDQzRCQyIgc3Ryb2tlPSIjMkNDNEJDIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMC4wIDIxMikgc2NhbGUoMC4xNzYwMCAtMC4xNzYwMCkiIGQ9Ik00MiAyMTBIMjI0UTIyOCAxNzEgMjUxLjAgMTUwLjVRMjc0IDEzMCAzMTEgMTMwUTM0OSAxMzAgMzcxLjAgMTQ3LjVRMzkzIDE2NSAzOTMgMTk2UTM5MyAyMjIgMzc1LjUgMjM5LjBRMzU4IDI1NiAzMzIuNSAyNjcuMFEzMDcgMjc4IDI2MCAyOTJRMTkyIDMxMyAxNDkuMCAzMzQuMFExMDYgMzU1IDc1LjAgMzk2LjBRNDQgNDM3IDQ0IDUwM1E0NCA2MDEgMTE1LjAgNjU2LjVRMTg2IDcxMiAzMDAgNzEyUTQxNiA3MTIgNDg3LjAgNjU2LjVRNTU4IDYwMSA1NjMgNTAySDM3OFEzNzYgNTM2IDM1My4wIDU1NS41UTMzMCA1NzUgMjk0IDU3NVEyNjMgNTc1IDI0NC4wIDU1OC41UTIyNSA1NDIgMjI1IDUxMVEyMjUgNDc3IDI1Ny4wIDQ1OC4wUTI4OSA0MzkgMzU3IDQxN1E0MjUgMzk0IDQ2Ny41IDM3My4wUTUxMCAzNTIgNTQxLjAgMzEyLjBRNTcyIDI3MiA1NzIgMjA5UTU3MiAxNDkgNTQxLjUgMTAwLjBRNTExIDUxIDQ1My4wIDIyLjBRMzk1IC03IDMxNiAtN1EyMzkgLTcgMTc4LjAgMTguMFExMTcgNDMgODAuNSA5Mi4wUTQ0IDE0MSA0MiAyMTBaIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDMzLjggMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTYxMyA1NThWMEg0NDJWNzZRNDE2IDM5IDM3MS41IDE2LjVRMzI3IC02IDI3MyAtNlEyMDkgLTYgMTYwLjAgMjIuNVExMTEgNTEgODQuMCAxMDUuMFE1NyAxNTkgNTcgMjMyVjU1OEgyMjdWMjU1UTIyNyAxOTkgMjU2LjAgMTY4LjBRMjg1IDEzNyAzMzQgMTM3UTM4NCAxMzcgNDEzLjAgMTY4LjBRNDQyIDE5OSA0NDIgMjU1VjU1OFoiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NDguMSAyMTIpIHNjYWxlKDAuMTc2MDAgLTAuMTc2MDApIiBkPSJNNjE3IDMyNlYwSDQ0N1YzMDNRNDQ3IDM1OSA0MTguMCAzOTAuMFEzODkgNDIxIDM0MCA0MjFRMjkxIDQyMSAyNjIuMCAzOTAuMFEyMzMgMzU5IDIzMyAzMDNWMEg2MlY1NThIMjMzVjQ4NFEyNTkgNTIxIDMwMy4wIDU0Mi41UTM0NyA1NjQgNDAyIDU2NFE1MDAgNTY0IDU1OC41IDUwMC41UTYxNyA0MzcgNjE3IDMyNloiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NjIuMyAyMTIpIHNjYWxlKDAuMTc2MDAgLTAuMTc2MDApIiBkPSJNNjkzIDM1MVE2OTMgMjQ4IDY0Ny41IDE2OC4wUTYwMiA4OCA1MTguNSA0NC4wUTQzNSAwIDMyNSAwSDYyVjcwMkgzMjVRNDM2IDcwMiA1MTkuMCA2NTguMFE2MDIgNjE0IDY0Ny41IDUzNC41UTY5MyA0NTUgNjkzIDM1MVpNNTE5IDM1MVE1MTkgNDQ4IDQ2NS4wIDUwMi4wUTQxMSA1NTYgMzE0IDU1NkgyMzNWMTQ4SDMxNFE0MTEgMTQ4IDQ2NS4wIDIwMS4wUTUxOSAyNTQgNTE5IDM1MVoiIGZpbGw9IiNGRkI4MUMiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3ODUuOCAyMTIpIHNjYWxlKDAuMTc2MDAgLTAuMTc2MDApIiBkPSJNNDA4IDU2NFYzODNIMzYxUTI5NyAzODMgMjY1LjAgMzU1LjVRMjMzIDMyOCAyMzMgMjU5VjBINjJWNTU4SDIzM1Y0NjVRMjYzIDUxMSAzMDguMCA1MzcuNVEzNTMgNTY0IDQwOCA1NjRaIiBmaWxsPSIjRkZCODFDIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODU2LjggMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTQ2IDcwOFE0NiA3NDggNzQuNSA3NzQuNVExMDMgODAxIDE0OCA4MDFRMTkyIDgwMSAyMjAuNSA3NzQuNVEyNDkgNzQ4IDI0OSA3MDhRMjQ5IDY2OSAyMjAuNSA2NDIuNVExOTIgNjE2IDE0OCA2MTZRMTAzIDYxNiA3NC41IDY0Mi41UTQ2IDY2OSA0NiA3MDhaTTIzMyA1NThWMEg2MlY1NThaIiBmaWxsPSIjRkZCODFDIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTA0LjMgMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTMxMyAxNjAgNDM0IDU1OEg2MTZMNDE4IDBIMjA3TDkgNTU4SDE5MloiIGZpbGw9IiNGRkI4MUMiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDEwLjEgMjEyKSBzY2FsZSgwLjE3NjAwIC0wLjE3NjAwKSIgZD0iTTU4NSAyMzhIMTk4UTIwMiAxODYgMjMxLjUgMTU4LjVRMjYxIDEzMSAzMDQgMTMxUTM2OCAxMzEgMzkzIDE4NUg1NzVRNTYxIDEzMCA1MjQuNSA4Ni4wUTQ4OCA0MiA0MzMuMCAxNy4wUTM3OCAtOCAzMTAgLThRMjI4IC04IDE2NC4wIDI3LjBRMTAwIDYyIDY0LjAgMTI3LjBRMjggMTkyIDI4IDI3OVEyOCAzNjYgNjMuNSA0MzEuMFE5OSA0OTYgMTYzLjAgNTMxLjBRMjI3IDU2NiAzMTAgNTY2UTM5MSA1NjYgNDU0LjAgNTMyLjBRNTE3IDQ5OCA1NTIuNSA0MzUuMFE1ODggMzcyIDU4OCAyODhRNTg4IDI2NCA1ODUgMjM4Wk00MTMgMzMzUTQxMyAzNzcgMzgzLjAgNDAzLjBRMzUzIDQyOSAzMDggNDI5UTI2NSA0MjkgMjM1LjUgNDA0LjBRMjA2IDM3OSAxOTkgMzMzWiIgZmlsbD0iI0ZGQjgxQyIvPjwvc3ZnPg==" alt="SunDrive" width="167" height="44"><span>by Driven Technologies</span></div>Made in Nashville, Tennessee. Patent pending.</div>
   <ul><li><a href="support.html">Support</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Service</a></li></ul>
   <ul><li><a href="mailto:help@driventechnologies.co">help@driventechnologies.co</a></li><li><a href="mailto:hello@driventechnologies.co">hello@driventechnologies.co</a></li></ul>
   <small>© 2026 Driven Technologies LLC. All rights reserved.</small>
